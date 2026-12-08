@@ -1,3 +1,9 @@
+// ============================================================
+//  面向对象技术及应用大作业：棋类对战平台（第二阶段）
+// --------------------------------------------
+//  姓名：张南彦
+//  学号：2026214282
+
 #pragma once
 #include "Board.h"
 #include "GameMemento.h"
@@ -31,6 +37,7 @@ public:
     // ---- 状态查询 ----
     bool playing() const { return state_ == STATE_PLAYING; }
     bool finished() const { return state_ != STATE_PLAYING; }
+    GameState state() const { return state_; }   // 终局阶段（记账用）
     Stone currentPlayer() const { return current_; }
     const Board& board() const { return board_; }
     const std::string& resultText() const { return resultText_; }
@@ -39,9 +46,16 @@ public:
     int placeCount() const { return placeCount_; }
     int passStreak() const { return passStreak_; }
     virtual const char* typeName() const = 0;
-    virtual int typeCode() const = 0;                  // 1 五子棋 2 围棋
+    virtual int typeCode() const = 0;                  // 1 五子棋 2 围棋 3 黑白棋
     virtual bool supportsPass() const = 0;
     virtual std::string extraStatus() const { return ""; }   // 状态栏附加信息
+
+    // ---- 合法步查询（AI 与界面通用）----
+    // 默认实现：边界内且为空点；围棋/黑白棋按各自规则覆写
+    virtual bool isLegalMove(int row, int col) const;
+    // 枚举 who 方当前全部可落子位置（默认：全部空点中合法的点）
+    virtual void enumerateLegalMoves(Stone who,
+                                     std::vector<std::pair<int, int> >& out) const;
 
     // ---- 快照（供悔棋与存档）----
     GameMemento createMemento() const;
@@ -55,6 +69,7 @@ protected:
     virtual void applyRuleEffect(int row, int col) = 0;       // 围棋提子等
     virtual void checkEndCondition(int row, int col) = 0;     // 判定胜负或继续
     virtual void onDoublePass() {}                            // 连续两次虚着（围棋终局）
+    virtual void onTurnAdvanced() {}                          // 行棋方推进后调用（黑白棋自动弃权）
     virtual void writeRuleData(std::vector<int>& data) const { (void)data; }
     virtual void readRuleData(const std::vector<int>& data) { (void)data; }
     virtual void onRestored() {}                              // 快照恢复后的善后

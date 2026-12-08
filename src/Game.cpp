@@ -1,3 +1,9 @@
+// ============================================================
+//  面向对象技术及应用大作业：棋类对战平台（第二阶段）
+// --------------------------------------------
+//  姓名：张南彦
+//  学号：2026214282
+
 #include "Game.h"
 #include <sstream>
 
@@ -34,7 +40,8 @@ bool Game::place(int row, int col, std::string& feedback) {
     if (playing()) {
         Stone next = opponentOf(current_);
         current_ = next;
-        feedback = lastMoveText_ + "，轮到" + stoneName(next) + "行棋。";
+        onTurnAdvanced();                       // 黑白棋在此处理无步自动弃权
+        feedback = lastMoveText_ + "，轮到" + stoneName(current_) + "行棋。";
     } else {
         feedback = lastMoveText_ + "。" + resultText_;
     }
@@ -59,9 +66,25 @@ bool Game::pass(std::string& feedback) {
     } else {
         Stone next = opponentOf(current_);
         current_ = next;
-        feedback = std::string(stoneName(opponentOf(next))) + "虚着，轮到" + stoneName(next) + "行棋。";
+        onTurnAdvanced();
+        feedback = lastMoveText_ + "，轮到" + stoneName(current_) + "行棋。";
     }
     return true;
+}
+
+// ---- 合法步查询默认实现 ----
+bool Game::isLegalMove(int row, int col) const {
+    return board_.inBounds(row, col) && board_.at(row, col) == STONE_EMPTY;
+}
+
+void Game::enumerateLegalMoves(Stone,
+                               std::vector<std::pair<int, int> >& out) const {
+    out.clear();
+    const int n = board_.size();
+    for (int r = 0; r < n; ++r)
+        for (int c = 0; c < n; ++c)
+            if (isLegalMove(r, c))
+                out.push_back(std::make_pair(r, c));
 }
 
 void Game::resign(Stone who, std::string& feedback) {
