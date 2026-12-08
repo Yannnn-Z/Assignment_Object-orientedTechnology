@@ -1,3 +1,9 @@
+// ============================================================
+//  面向对象技术及应用大作业：棋类对战平台（第二阶段）
+// --------------------------------------------
+//  姓名：张南彦
+//  学号：2026214282
+
 #pragma once
 #include "Game.h"
 
@@ -11,10 +17,12 @@ public:
     int typeCode() const override { return 2; }
     bool supportsPass() const override { return true; }
     std::string extraStatus() const override;      // 提子统计
+    bool isLegalMove(int row, int col) const override;   // 当前方的真实合法点（AI 用）
 protected:
     bool checkPlaceLegal(int row, int col, std::string& reason) const override;
     void applyRuleEffect(int row, int col) override;
-    void checkEndCondition(int, int) override {}   // 围棋落子不直接终局
+    // 手数上限保护：随机对弈可能互相提子回填永不终局，超限后强制数子终局
+    void checkEndCondition(int, int) override;
     void onDoublePass() override;                  // 双虚着 -> 数子法
     void writeRuleData(std::vector<int>& data) const override;
     void readRuleData(const std::vector<int>& data) override;

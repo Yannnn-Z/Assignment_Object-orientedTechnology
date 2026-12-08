@@ -1,3 +1,9 @@
+// ============================================================
+//  面向对象技术及应用大作业：棋类对战平台（第二阶段）
+// --------------------------------------------
+//  姓名：张南彦
+//  学号：2026214282
+
 #include "GoGame.h"
 #include <sstream>
 
@@ -16,6 +22,22 @@ std::string GoGame::extraStatus() const {
     std::ostringstream out;
     out << " | 黑提子 " << captured_[0] << "，白提子 " << captured_[1];
     return out.str();
+}
+
+bool GoGame::isLegalMove(int row, int col) const {
+    // 复用规则推演：空点 + 非自杀 + 非全局同形（当前行棋方视角）
+    if (!board_.inBounds(row, col) || board_.at(row, col) != STONE_EMPTY)
+        return false;
+    std::string reason;
+    return checkPlaceLegal(row, col, reason);
+}
+
+void GoGame::checkEndCondition(int, int) {
+    // 手数上限保护（格数 ×4）：随机对弈互相提子回填时可能永不双虚着，超限即数子终局
+    const long long limit =
+        static_cast<long long>(board_.size()) * board_.size() * 4;
+    if (moveCount_ >= limit)
+        onDoublePass();
 }
 
 bool GoGame::collectGroup(const std::vector<Stone>& g, int row, int col,
