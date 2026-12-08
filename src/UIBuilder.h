@@ -1,3 +1,9 @@
+// ============================================================
+//  面向对象技术及应用大作业：棋类对战平台（第二阶段）
+// --------------------------------------------
+//  姓名：张南彦
+//  学号：2026214282
+
 #pragma once
 #include "Game.h"
 #include <string>
@@ -6,9 +12,18 @@
 struct RenderContext {
     RenderContext(const Game* g, const std::string& msg, bool help)
         : game(g), message(msg), showHelp(help) {}
+    RenderContext(const Game* g, const std::string& msg, bool help,
+                  const std::string& black, const std::string& white,
+                  const std::string& banner)
+        : game(g), message(msg), showHelp(help),
+          blackLabel(black), whiteLabel(white), bannerText(banner) {}
     const Game* game;          // 可为空（尚未开始游戏）
     const std::string& message;
     bool showHelp;
+    // ---- 第二阶段扩展：对弈双方身份与模式横幅（默认值保持向后兼容）----
+    std::string blackLabel = "黑方（未设置）";
+    std::string whiteLabel = "白方（未设置）";
+    std::string bannerText = "棋类对战平台（五子棋 / 围棋 / 黑白棋）";
 };
 
 // 抽象建造者：界面由横幅、棋盘、状态、消息、帮助五种组件装配而成。
