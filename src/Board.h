@@ -1,3 +1,9 @@
+// ============================================================
+//  面向对象技术及应用大作业：棋类对战平台（第二阶段）
+// --------------------------------------------
+//  姓名：张南彦
+//  学号：2026214282
+
 #pragma once
 #include "Stone.h"
 #include <vector>
@@ -13,6 +19,7 @@ public:
     bool isFull() const;
     int count(Stone s) const;                        // 某色棋子总数（数子法用）
     const std::vector<Stone>& grid() const { return grid_; }
+    std::vector<Stone>& gridRef() { return grid_; }   // 供规则效果直接修改网格
     void setGrid(const std::vector<Stone>& grid);    // 从快照整体恢复
 private:
     int size_ = 0;
